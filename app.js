@@ -1,0 +1,383 @@
+(() => {
+  'use strict';
+
+  const V = (x, y, z) => ({ x, y, z });
+  const clone = (pose) => Object.fromEntries(Object.entries(pose).map(([k, p]) => [k, { ...p }]));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const smooth = (t) => t * t * (3 - 2 * t);
+  const blendPose = (a, b, t) => Object.fromEntries(Object.keys(a).map((k) => [k, V(mix(a[k].x, b[k].x, t), mix(a[k].y, b[k].y, t), mix(a[k].z, b[k].z, t))]));
+  const patch = (base, changes) => Object.assign(clone(base), changes);
+
+  const blueBase = {
+    pelvis: V(0, .45, .05), chest: V(0, .75, -.14), neck: V(0, .88, -.24), head: V(0, 1.03, -.3),
+    shoulderL: V(-.23, .79, -.15), elbowL: V(-.43, .64, .02), handL: V(-.48, .48, .18),
+    shoulderR: V(.23, .79, -.15), elbowR: V(.43, .64, .02), handR: V(.48, .48, .18),
+    hipL: V(-.16, .43, .09), kneeL: V(-.4, .76, .52), ankleL: V(-.43, .57, .88), footL: V(-.38, .52, .99),
+    hipR: V(.16, .43, .09), kneeR: V(.4, .76, .52), ankleR: V(.43, .57, .88), footR: V(.38, .52, .99)
+  };
+  const redBase = {
+    pelvis: V(0, .68, 1.4), chest: V(0, 1.02, 1.23), neck: V(0, 1.15, 1.16), head: V(0, 1.29, 1.12),
+    shoulderL: V(-.23, 1.05, 1.22), elbowL: V(-.42, .87, 1.12), handL: V(-.35, .63, .96),
+    shoulderR: V(.23, 1.05, 1.22), elbowR: V(.42, .87, 1.12), handR: V(.35, .63, .96),
+    hipL: V(-.17, .67, 1.42), kneeL: V(-.42, .15, 1.84), ankleL: V(-.45, .12, 1.48), footL: V(-.45, .1, 1.3),
+    hipR: V(.17, .67, 1.42), kneeR: V(.42, .15, 1.84), ankleR: V(.45, .12, 1.48), footR: V(.45, .1, 1.3)
+  };
+
+  const moveData = [
+    { id: 'guard', name: 'Closed guard', nav: 'Pozycja gardy', icon: '⊙', group: 'POZYCJA', duration: 8, description: 'Pozycja startowa: zawodnik niebieski kontroluje dystans z dołu, oplatając biodra przeciwnika nogami. Czerwony utrzymuje stabilną bazę na kolanach.', tags: ['pozycja bazowa', 'kontrola dystansu'], steps: ['Niebieski leży na plecach i zamyka nogi za biodrami przeciwnika.', 'Czerwony klęczy pomiędzy kolanami, utrzymując równowagę.', 'Obaj zawodnicy pracują rękami, zachowując kontakt i gotowość do ruchu.'], phases: ['Kontakt', 'Kontrola', 'Gotowość'], frames: [
+      [blueBase, redBase],
+      [patch(blueBase, { handL: V(-.62,.65,.42), handR: V(.62,.65,.42) }), patch(redBase, { handL: V(-.47,.73,.68), handR: V(.47,.73,.68) })],
+      [blueBase, redBase]
+    ] },
+    { id: 'armbar', name: 'Prosta dźwignia', nav: 'Armbar z gardy', icon: '↗', group: 'ATAK · DÓŁ', duration: 9, description: 'Niebieski łamie postawę, kontroluje nadgarstek i biodro, po czym obraca się bokiem i przenosi nogę nad głowę do dźwigni na staw łokciowy.', tags: ['dźwignia', 'kontrola nadgarstka'], steps: ['Przyciągnij przeciwnika do przodu, łapiąc nadgarstek atakowanej ręki.', 'Ustaw biodro pod barkiem i przenieś nogę nad jego głową.', 'Złącz kolana, unieś biodra i kontroluj kciuk skierowany ku górze.'], phases: ['Kontrola ręki', 'Wejście biodrem', 'Dźwignia'], frames: [
+      [blueBase, redBase],
+      [patch(blueBase,{chest:V(-.12,.77,-.03),pelvis:V(-.08,.46,.12),shoulderR:V(.23,.79,-.08),elbowR:V(.42,.68,.26),handR:V(.49,.59,.65),kneeL:V(-.5,.9,.42),ankleL:V(-.72,.92,.07),footL:V(-.68,.88,-.08),kneeR:V(.23,.91,.26),ankleR:V(.43,1.22,-.12),footR:V(.4,1.28,-.27)}),
+       patch(redBase,{pelvis:V(.05,.62,1.35),chest:V(.03,.89,1.1),head:V(.03,1.05,.99),shoulderR:V(.26,.9,1.08),elbowR:V(.39,.76,.72),handR:V(.48,.66,.55),kneeL:V(-.4,.15,1.8),kneeR:V(.45,.17,1.79)})],
+      [patch(blueBase,{chest:V(-.16,.65,.03),pelvis:V(-.1,.4,.18),shoulderR:V(.22,.71,.0),elbowR:V(.42,.66,.39),handR:V(.49,.57,.72),kneeL:V(-.48,.93,.35),ankleL:V(-.7,.98,.08),footL:V(-.67,.94,-.06),kneeR:V(.21,.98,.25),ankleR:V(.4,1.26,-.1),footR:V(.39,1.31,-.27)}),
+       patch(redBase,{pelvis:V(.05,.56,1.3),chest:V(.03,.77,1.04),head:V(.03,.94,.92),shoulderR:V(.25,.79,1.02),elbowR:V(.39,.69,.66),handR:V(.48,.62,.56),kneeL:V(-.4,.12,1.74),kneeR:V(.45,.14,1.73)})]
+    ] },
+    { id: 'triangle', name: 'Trójkąt rękami', nav: 'Trójkąt z gardy', icon: '△', group: 'DUSZENIE · DÓŁ', duration: 9, description: 'Niebieski wyciąga jedną rękę przeciwnika przez linię środka i zamyka nogę za kolanem, tworząc trójkąt wokół szyi i barku.', tags: ['duszenie', 'kontrola głowy'], steps: ['Złam postawę i ściągnij głowę przeciwnika do przodu.', 'Unieś biodra; jedną nogę przenieś przez bark.', 'Zamknij trójkąt, przyciągając głowę i ustawiając kąt bioder.'], phases: ['Złamanie postawy', 'Wejście nogą', 'Zamknięcie'], frames: [
+      [blueBase, redBase],
+      [patch(blueBase,{chest:V(0,.71,-.04),pelvis:V(0,.45,.11),handL:V(-.39,.74,.38),handR:V(.39,.72,.36),kneeL:V(-.42,.9,.47),ankleL:V(-.4,1.12,.65),footL:V(-.32,1.18,.75),kneeR:V(.38,.84,.48),ankleR:V(.32,1.2,.2),footR:V(.27,1.23,.09)}),patch(redBase,{chest:V(0,.91,1.17),head:V(0,1.08,1.08),pelvis:V(0,.65,1.42),elbowL:V(-.37,.82,1.03),handL:V(-.26,.7,.83),kneeL:V(-.43,.14,1.83),kneeR:V(.43,.14,1.83)})],
+      [patch(blueBase,{chest:V(0,.72,-.03),pelvis:V(0,.47,.12),handL:V(-.34,.74,.35),handR:V(.35,.73,.34),kneeL:V(-.37,.96,.5),ankleL:V(-.38,1.16,.63),footL:V(-.28,1.21,.74),kneeR:V(.36,.88,.48),ankleR:V(.3,1.18,.19),footR:V(.22,1.21,.1)}),patch(redBase,{chest:V(0,.83,1.12),head:V(0,1.0,1.02),pelvis:V(0,.61,1.4),elbowL:V(-.37,.77,1.01),handL:V(-.25,.68,.82),kneeL:V(-.43,.12,1.78),kneeR:V(.43,.12,1.78)})]
+    ] },
+    { id: 'sweep', name: 'Przewrót biodrowy', nav: 'Sweep z gardy', icon: '↻', group: 'OBALENIE · DÓŁ', duration: 8, description: 'Niebieski łączy kontrolę ręki z podcięciem nogą, obraca się na bark i przechodzi do pozycji dominującej na górze.', tags: ['zmiana pozycji', 'balans'], steps: ['Przesuń biodra poza linię kolan i złap rękaw lub nadgarstek.', 'Zablokuj kolano przeciwnika stopą, jednocześnie ciągnąc rękę.', 'Obróć się przez bark, podążając za ruchem i lądując stabilnie.'], phases: ['Ustawienie kąta', 'Obrót', 'Stabilizacja'], frames: [
+      [blueBase,redBase],
+      [patch(blueBase,{pelvis:V(.22,.39,.2),chest:V(.16,.59,.0),head:V(.12,.72,-.22),kneeL:V(-.36,.71,.5),ankleL:V(-.5,.31,.89),footL:V(-.58,.22,1.05),kneeR:V(.58,.8,.58),ankleR:V(.76,.6,.87),footR:V(.84,.5,1.0)}),patch(redBase,{pelvis:V(-.05,.62,1.33),chest:V(-.08,.89,1.17),head:V(-.08,1.04,1.09),kneeL:V(-.46,.13,1.82),kneeR:V(.48,.13,1.8),handL:V(-.36,.6,.8),handR:V(.35,.62,.78)})],
+      [patch(blueBase,{pelvis:V(.32,.68,1.18),chest:V(.3,1.0,1.0),head:V(.3,1.18,.92),kneeL:V(-.1,.16,1.62),ankleL:V(-.2,.11,1.31),footL:V(-.2,.08,1.12),kneeR:V(.68,.16,1.62),ankleR:V(.75,.11,1.32),footR:V(.75,.08,1.12),handL:V(.05,.75,1.34),handR:V(.56,.75,1.34)}),patch(redBase,{pelvis:V(-.02,.64,.0),chest:V(-.02,.98,-.2),head:V(-.02,1.15,-.28),kneeL:V(-.45,.14,.42),ankleL:V(-.45,.12,.06),footL:V(-.45,.1,-.12),kneeR:V(.45,.14,.42),ankleR:V(.45,.12,.06),footR:V(.45,.1,-.12),handL:V(-.32,.77,.3),handR:V(.32,.77,.3)})]
+    ] },
+    { id: 'shrimp', name: 'Shrimp / ucieczka biodrem', nav: 'Shrimp z gardy', icon: '⇠', group: 'RUCH · DÓŁ', duration: 7, description: 'Niebieski odpycha się stopą i barkiem, unosi biodra, przesuwa je w bok i odzyskuje kolano pomiędzy zawodnikami.', tags: ['ucieczka biodrem', 'odbudowa gardy'], steps: ['Ustaw stopę blisko biodra przeciwnika i osłoń twarz przedramieniem.', 'Odepchnij się stopą i barkiem; unieś biodra i przesuń je po skosie.', 'Obróć tułów na bok i wstaw kolano pomiędzy siebie a przeciwnika.'], phases: ['Ustawienie', 'Most i przesunięcie', 'Odzyskanie kolana'], frames: [
+      [blueBase, redBase],
+      [patch(blueBase,{pelvis:V(-.22,.58,.17),chest:V(-.13,.77,-.12),head:V(-.1,.91,-.22),shoulderL:V(-.34,.78,-.13),elbowL:V(-.46,.65,.02),handL:V(-.48,.49,.18),hipL:V(-.37,.55,.2),kneeL:V(-.54,.79,.53),ankleL:V(-.59,.62,.85),footL:V(-.59,.56,.96),hipR:V(-.06,.57,.17),kneeR:V(.2,.48,.56),ankleR:V(.32,.33,.79),footR:V(.35,.29,.88)}),patch(redBase,{pelvis:V(.04,.7,1.43),chest:V(.03,1.03,1.26),head:V(.03,1.17,1.18),kneeL:V(-.43,.14,1.84),kneeR:V(.43,.14,1.84),handL:V(-.42,.72,.83),handR:V(.4,.72,.82)})],
+      [patch(blueBase,{pelvis:V(-.4,.42,.15),chest:V(-.22,.66,-.08),head:V(-.19,.8,-.17),shoulderL:V(-.41,.7,-.08),elbowL:V(-.53,.54,.04),handL:V(-.56,.4,.18),hipL:V(-.54,.43,.18),kneeL:V(-.55,.7,.5),ankleL:V(-.61,.53,.79),footL:V(-.62,.47,.89),hipR:V(-.25,.42,.13),kneeR:V(-.05,.48,.45),ankleR:V(.14,.37,.67),footR:V(.2,.33,.75)}),patch(redBase,{pelvis:V(.05,.69,1.4),chest:V(.03,1.01,1.22),head:V(.03,1.15,1.14),handL:V(-.43,.7,.77),handR:V(.4,.7,.77)})]
+    ] },
+    { id: 'roll', name: 'Przewrót przez bark', nav: 'Przewrót i rotacja', icon: '⤾', group: 'RUCH · DÓŁ', duration: 8, description: 'Zawodnik niebieski chowa głowę, zaokrągla tułów i prowadzi biodra po łuku, demonstrując kontrolowaną rotację przez bark.', tags: ['rotacja tułowia', 'praca barków'], steps: ['Przyciągnij brodę do klatki i ustaw bark jako punkt podparcia.', 'Unieś biodra i przenieś nogi po łuku nad tułowiem.', 'Wyląduj na boku, osłoń głowę i wróć do gardy.'], phases: ['Przygotowanie', 'Rotacja', 'Powrót do boku'], frames: [
+      [blueBase, redBase],
+      [patch(blueBase,{pelvis:V(.13,.56,.39),chest:V(.04,.72,.12),neck:V(.02,.81,.04),head:V(.01,.83,.03),shoulderL:V(-.21,.69,.14),elbowL:V(-.43,.53,.22),handL:V(-.53,.42,.28),shoulderR:V(.25,.69,.12),elbowR:V(.44,.55,.2),handR:V(.48,.43,.29),kneeL:V(-.35,1.01,.57),ankleL:V(-.43,1.21,.36),footL:V(-.48,1.24,.25),kneeR:V(.39,1.0,.6),ankleR:V(.5,1.15,.38),footR:V(.52,1.18,.27)}),patch(redBase,{pelvis:V(.02,.68,1.4),chest:V(0,1.0,1.23),head:V(0,1.14,1.15),handL:V(-.4,.73,.85),handR:V(.4,.73,.85)})],
+      [patch(blueBase,{pelvis:V(.2,.38,.34),chest:V(.13,.63,.11),neck:V(.08,.72,.04),head:V(.06,.73,.03),shoulderL:V(-.11,.6,.11),elbowL:V(-.34,.47,.2),handL:V(-.48,.39,.3),shoulderR:V(.35,.62,.12),elbowR:V(.54,.47,.21),handR:V(.58,.4,.3),kneeL:V(-.14,.91,.7),ankleL:V(-.22,1.05,.96),footL:V(-.27,1.08,1.08),kneeR:V(.53,.87,.71),ankleR:V(.72,.99,.96),footR:V(.77,1.01,1.07)}),patch(redBase,{pelvis:V(.02,.68,1.4),chest:V(0,1.0,1.23),head:V(0,1.14,1.15)})]
+    ] },
+    { id: 'pass-knee', name: 'Przejście kolanem', nav: 'Knee cut pass', icon: '⇥', group: 'PRZEJŚCIE · GÓRA', duration: 8, description: 'Czerwony przesuwa ciężar na jedną stronę, wycina kolanem linię ud i omija nogę, kontrolując tułów oraz głowę.', tags: ['kontrola boczna', 'przejście'], steps: ['Złap kołnierz i rękaw, ustaw głowę nisko przy klatce.', 'Przesuń kolano przez udo i odklej stopę przeciwnika.', 'Omiń kolana biodrami i ustabilizuj pozycję boczną.'], phases: ['Kontrola', 'Wycięcie kolanem', 'Boczna'], frames: [
+      [blueBase,redBase],
+      [patch(blueBase,{kneeR:V(.45,.64,.46),ankleR:V(.52,.38,.76),footR:V(.55,.3,.86),kneeL:V(-.37,.66,.48),ankleL:V(-.43,.42,.78),footL:V(-.45,.35,.9),handL:V(-.4,.72,.36),handR:V(.39,.7,.34)}),patch(redBase,{pelvis:V(.1,.66,1.1),chest:V(.08,1.02,.92),head:V(.08,1.17,.82),kneeL:V(-.12,.15,1.35),ankleL:V(-.17,.12,1.03),footL:V(-.18,.1,.89),kneeR:V(.52,.15,1.85),handL:V(-.28,.78,.62),handR:V(.43,.78,.58)})],
+      [patch(blueBase,{pelvis:V(-.1,.39,.1),chest:V(-.1,.69,-.08),head:V(-.1,.85,-.16),kneeR:V(.2,.53,.44),ankleR:V(.42,.32,.61),footR:V(.5,.27,.68),kneeL:V(-.45,.55,.44),ankleL:V(-.65,.32,.62),footL:V(-.7,.27,.68),handL:V(-.42,.67,.3),handR:V(.24,.63,.36)}),patch(redBase,{pelvis:V(.13,.64,.28),chest:V(.12,.96,.08),head:V(.12,1.12,-.01),shoulderL:V(-.12,.98,.09),elbowL:V(-.32,.72,.16),handL:V(-.4,.52,.18),shoulderR:V(.37,.99,.1),elbowR:V(.53,.73,.16),handR:V(.48,.53,.17),kneeL:V(-.1,.12,.48),kneeR:V(.54,.12,.64)})]
+    ] },
+    { id: 'pass-toreando', name: 'Przejście na zewnątrz', nav: 'Toreando pass', icon: '⇉', group: 'PRZEJŚCIE · GÓRA', duration: 8, description: 'Czerwony odpycha obie nogi na bok, obchodzi biodra szerokim łukiem i ląduje przy tułowiu z kontrolą barku.', tags: ['praca nóg', 'zmiana kąta'], steps: ['Złap oba kolana i utrzymuj wyprostowaną postawę.', 'Przesuń nogi przeciwnika w bok i szybko obejdź stopy.', 'Dociśnij bark i biodro; odbuduj stabilną bazę.'], phases: ['Kontrola stóp', 'Obejście', 'Kontrola boczna'], frames: [
+      [blueBase,redBase],
+      [patch(blueBase,{kneeL:V(-.52,.68,.49),ankleL:V(-.69,.49,.79),footL:V(-.75,.43,.89),kneeR:V(.52,.68,.49),ankleR:V(.69,.49,.79),footR:V(.75,.43,.89)}),patch(redBase,{pelvis:V(.07,.7,1.53),chest:V(.07,1.03,1.36),head:V(.07,1.17,1.28),handL:V(-.4,.8,1.1),handR:V(.4,.8,1.1),kneeL:V(-.48,.14,1.97),ankleL:V(-.48,.12,1.61),footL:V(-.48,.1,1.43),kneeR:V(.48,.14,1.97),ankleR:V(.48,.12,1.61),footR:V(.48,.1,1.43)})],
+      [patch(blueBase,{pelvis:V(-.12,.39,.03),chest:V(-.12,.69,-.14),head:V(-.12,.84,-.23),kneeL:V(-.48,.54,.39),ankleL:V(-.72,.34,.58),footL:V(-.78,.28,.65),kneeR:V(.2,.55,.41),ankleR:V(.42,.34,.61),footR:V(.5,.28,.68)}),patch(redBase,{pelvis:V(.1,.66,.25),chest:V(.08,.98,.08),head:V(.08,1.13,-.01),shoulderL:V(-.15,1.0,.07),elbowL:V(-.38,.75,.19),handL:V(-.42,.55,.23),shoulderR:V(.32,1.0,.06),elbowR:V(.54,.74,.16),handR:V(.48,.55,.22),kneeL:V(-.13,.14,.45),ankleL:V(-.13,.12,.09),footL:V(-.13,.1,-.09),kneeR:V(.52,.14,.67),ankleR:V(.52,.12,.31),footR:V(.52,.1,.13)})]
+    ] },
+    { id: 'americana', name: 'Americana', nav: 'Americana z góry', icon: '⌁', group: 'DŹWIGNIA · GÓRA', duration: 8, description: 'Czerwony stabilizuje pozycję boczną, unieruchamia nadgarstek i prowadzi łokieć do maty, wykonując rotację barku.', tags: ['kontrola boczna', 'rotacja barku'], steps: ['Utrzymaj ciężar przez klatkę i zablokuj bark.', 'Przyłóż nadgarstek do maty, łokieć zegnij do kąta prostego.', 'Przesuń dłoń w kierunku głowy bez unoszenia łokcia.'], phases: ['Stabilizacja', 'Figura 4', 'Rotacja barku'], frames: [
+      [blueBase,redBase],
+      [patch(blueBase,{shoulderL:V(-.26,.77,-.12),elbowL:V(-.55,.56,-.02),handL:V(-.65,.36,.06),chest:V(-.03,.72,-.1)}),patch(redBase,{pelvis:V(.08,.66,.32),chest:V(.07,.98,.13),head:V(.07,1.13,.05),shoulderL:V(-.19,1.0,.13),elbowL:V(-.43,.78,.19),handL:V(-.53,.56,.05),shoulderR:V(.3,.99,.12),elbowR:V(.47,.77,.2),handR:V(.42,.55,.3),kneeL:V(-.18,.14,.54),ankleL:V(-.25,.12,.18),footL:V(-.25,.1,0),kneeR:V(.52,.14,.65),ankleR:V(.5,.12,.29),footR:V(.5,.1,.11)})],
+      [patch(blueBase,{shoulderL:V(-.27,.75,-.12),elbowL:V(-.53,.55,-.03),handL:V(-.59,.34,.05),chest:V(-.04,.7,-.11)}),patch(redBase,{pelvis:V(.08,.64,.3),chest:V(.07,.95,.1),head:V(.07,1.1,.02),shoulderL:V(-.19,.97,.1),elbowL:V(-.43,.76,.18),handL:V(-.54,.56,.05),shoulderR:V(.29,.97,.1),elbowR:V(.46,.75,.18),handR:V(.4,.53,.3),kneeL:V(-.18,.12,.52),ankleL:V(-.25,.1,.16),footL:V(-.25,.08,-.02),kneeR:V(.52,.12,.63),ankleR:V(.5,.1,.27),footR:V(.5,.08,.09)})]
+    ] },
+    { id: 'kimura', name: 'Kimura', nav: 'Kimura z dołu', icon: '↶', group: 'DŹWIGNIA · DÓŁ', duration: 8, description: 'Zawodnik z dołu chwyta nadgarstek i przechodzi uchwytem czteropunktowym za plecy, kontrolując bark przeciwnika.', tags: ['dźwignia', 'uchwyt 4'], steps: ['Złap nadgarstek przeciwnika i usiądź pod kątem.', 'Przełóż drugą rękę pod jego ramię i złap własny nadgarstek.', 'Obróć tułów i prowadź dłoń ku górze, kontrolując bark.'], phases: ['Złapanie nadgarstka', 'Uchwyt 4', 'Dźwignia barkowa'], frames: [
+      [blueBase,redBase],
+      [patch(blueBase,{pelvis:V(-.03,.53,.1),chest:V(-.04,.86,.02),head:V(-.04,1.02,-.05),shoulderR:V(.22,.89,.05),elbowR:V(.45,.8,.35),handR:V(.46,.67,.56),shoulderL:V(-.24,.85,.05),elbowL:V(-.32,.75,.35),handL:V(.39,.68,.57)}),patch(redBase,{shoulderL:V(-.25,1.04,1.18),elbowL:V(-.46,.91,1.1),handL:V(-.45,.7,.88),chest:V(0,1.0,1.21)})],
+      [patch(blueBase,{pelvis:V(-.05,.51,.12),chest:V(-.06,.83,.03),head:V(-.06,1.0,-.04),shoulderR:V(.21,.85,.04),elbowR:V(.47,.78,.37),handR:V(.46,.68,.59),shoulderL:V(-.25,.83,.04),elbowL:V(-.32,.72,.36),handL:V(.4,.67,.58),kneeL:V(-.54,.75,.48)}),patch(redBase,{shoulderL:V(-.23,1.01,1.17),elbowL:V(-.44,.88,1.09),handL:V(-.43,.68,.88),pelvis:V(.02,.66,1.4)})]
+    ] },
+    { id: 'choke', name: 'Duszenie przedramieniem', nav: 'Duszenie z góry', icon: '∿', group: 'DUSZENIE · GÓRA', duration: 8, description: 'Czerwony utrzymuje kontrolę boczną, prowadzi przedramię pod linię żuchwy i stabilizuje głowę oraz bark dla bezpiecznego pokazu mechaniki.', tags: ['kontrola boczna', 'przedramię'], steps: ['Ustaw klatkę prostopadle do tułowia i zablokuj przestrzeń przy barku.', 'Umieść przedramię wzdłuż linii żuchwy, drugą ręką kontroluj głowę.', 'Zbliż łokcie i utrzymaj stabilną pozycję tułowia.'], phases: ['Pozycja boczna', 'Ustawienie ramienia', 'Kontrola'], frames: [
+      [blueBase,redBase],
+      [patch(blueBase,{head:V(-.1,1.02,-.3),neck:V(-.08,.89,-.23),chest:V(-.05,.74,-.13),shoulderL:V(-.25,.78,-.13),elbowL:V(-.5,.72,-.16),handL:V(-.12,.9,-.26)}),patch(redBase,{pelvis:V(.12,.65,.34),chest:V(.1,.98,.14),head:V(.1,1.12,.06),shoulderL:V(-.1,.99,.12),elbowL:V(-.24,1.07,-.04),handL:V(-.13,1.03,-.21),shoulderR:V(.31,.98,.12),elbowR:V(.48,.79,-.02),handR:V(.26,.95,-.2),kneeL:V(-.2,.13,.55),ankleL:V(-.25,.12,.19),footL:V(-.25,.1,.01),kneeR:V(.5,.13,.61),ankleR:V(.5,.12,.25),footR:V(.5,.1,.07)})],
+      [patch(blueBase,{head:V(-.13,1.01,-.3),neck:V(-.1,.88,-.23),chest:V(-.06,.72,-.14),shoulderL:V(-.26,.77,-.14),elbowL:V(-.5,.71,-.16),handL:V(-.12,.9,-.25)}),patch(redBase,{pelvis:V(.11,.64,.32),chest:V(.09,.96,.12),head:V(.1,1.1,.04),shoulderL:V(-.1,.97,.1),elbowL:V(-.24,1.05,-.05),handL:V(-.13,1.02,-.2),shoulderR:V(.3,.96,.1),elbowR:V(.47,.77,-.03),handR:V(.25,.93,-.2),kneeL:V(-.2,.12,.53),ankleL:V(-.25,.1,.17),footL:V(-.25,.08,-.01),kneeR:V(.5,.12,.59),ankleR:V(.5,.1,.23),footR:V(.5,.08,.05)})]
+    ] }
+  ];
+
+  const canvas = document.querySelector('#scene');
+  const ctx = canvas.getContext('2d');
+  const list = document.querySelector('#move-list');
+  const state = { move: 0, time: 0, playing: true, speed: 1, range: 1, yaw: .68, pitch: .55, zoom: 1, fitScale: 1, offsetX: 0, offsetY: 0, dragging: false, labels: true, last: performance.now(), width: 0, height: 0, dpr: 1 };
+  const segments = [['pelvis','chest','torso'],['chest','neck','neck'],['neck','head','head'],['chest','shoulderL','limb'],['shoulderL','elbowL','limb'],['elbowL','handL','hand'],['chest','shoulderR','limb'],['shoulderR','elbowR','limb'],['elbowR','handR','hand'],['pelvis','hipL','limb'],['hipL','kneeL','leg'],['kneeL','ankleL','leg'],['ankleL','footL','foot'],['pelvis','hipR','limb'],['hipR','kneeR','leg'],['kneeR','ankleR','leg'],['ankleR','footR','foot']];
+  const rigBones = segments.map(([parent, child]) => [parent, child]);
+  const bendChains = [['shoulderL','elbowL','handL'],['shoulderR','elbowR','handR'],['hipL','kneeL','ankleL'],['hipR','kneeR','ankleR']];
+
+  function rotateVector(vector, axis, angle) {
+    const cosine = Math.cos(angle), sine = Math.sin(angle);
+    const dot = axis.x*vector.x + axis.y*vector.y + axis.z*vector.z;
+    return V(
+      vector.x*cosine + (axis.y*vector.z-axis.z*vector.y)*sine + axis.x*dot*(1-cosine),
+      vector.y*cosine + (axis.z*vector.x-axis.x*vector.z)*sine + axis.y*dot*(1-cosine),
+      vector.z*cosine + (axis.x*vector.y-axis.y*vector.x)*sine + axis.z*dot*(1-cosine)
+    );
+  }
+
+  function constrainPose(target, base) {
+    const result = clone(target);
+    for (const [parent, child] of rigBones) {
+      let dx = target[child].x - target[parent].x;
+      let dy = target[child].y - target[parent].y;
+      let dz = target[child].z - target[parent].z;
+      let length = Math.hypot(dx, dy, dz);
+      if (length < 1e-6) {
+        dx = base[child].x - base[parent].x;
+        dy = base[child].y - base[parent].y;
+        dz = base[child].z - base[parent].z;
+        length = Math.hypot(dx, dy, dz);
+      }
+      const baseLength = Math.hypot(base[child].x-base[parent].x, base[child].y-base[parent].y, base[child].z-base[parent].z);
+      result[child] = V(result[parent].x + dx / length * baseLength, result[parent].y + dy / length * baseLength, result[parent].z + dz / length * baseLength);
+    }
+    for (const [parent,joint,child] of bendChains) {
+      const pivot = result[joint], parentPoint = result[parent], childPoint = result[child];
+      const incoming = V(parentPoint.x-pivot.x,parentPoint.y-pivot.y,parentPoint.z-pivot.z);
+      const outgoing = V(childPoint.x-pivot.x,childPoint.y-pivot.y,childPoint.z-pivot.z);
+      const incomingLength = Math.hypot(incoming.x,incoming.y,incoming.z), outgoingLength = Math.hypot(outgoing.x,outgoing.y,outgoing.z);
+      const cosine = (incoming.x*outgoing.x+incoming.y*outgoing.y+incoming.z*outgoing.z)/(incomingLength*outgoingLength);
+      const angle = Math.acos(Math.max(-1,Math.min(1,cosine)));
+      const minAngle = 15*Math.PI/180, maxAngle = 175*Math.PI/180;
+      const limitedAngle = Math.max(minAngle,Math.min(maxAngle,angle));
+      if (limitedAngle !== angle) {
+        let axis = V(incoming.y*outgoing.z-incoming.z*outgoing.y,incoming.z*outgoing.x-incoming.x*outgoing.z,incoming.x*outgoing.y-incoming.y*outgoing.x);
+        let axisLength = Math.hypot(axis.x,axis.y,axis.z);
+        if (axisLength < 1e-6) {
+          const helper = Math.abs(incoming.y/incomingLength)<.9 ? V(0,1,0) : V(1,0,0);
+          axis = V(incoming.y*helper.z-incoming.z*helper.y,incoming.z*helper.x-incoming.x*helper.z,incoming.x*helper.y-incoming.y*helper.x);
+          axisLength = Math.hypot(axis.x,axis.y,axis.z);
+        }
+        axis = V(axis.x/axisLength,axis.y/axisLength,axis.z/axisLength);
+        const adjustment = limitedAngle-angle;
+        const corrected = rotateVector(outgoing,axis,adjustment);
+        result[child] = V(pivot.x+corrected.x,pivot.y+corrected.y,pivot.z+corrected.z);
+        if (child.startsWith('ankle')) {
+          const footName = child === 'ankleL' ? 'footL' : 'footR';
+          const foot = result[footName];
+          const footDirection = V(foot.x-childPoint.x,foot.y-childPoint.y,foot.z-childPoint.z);
+          const rotatedFoot = rotateVector(footDirection,axis,adjustment);
+          result[footName] = V(result[child].x+rotatedFoot.x,result[child].y+rotatedFoot.y,result[child].z+rotatedFoot.z);
+        }
+      }
+    }
+    return result;
+  }
+  function keepPairAboveFloor(poses) {
+    const lowest = Math.min(...poses.flatMap((pose) => Object.values(pose).map((point) => point.y)));
+    const lift = Math.max(0, .02 - lowest);
+    if (lift) for (const pose of poses) for (const point of Object.values(pose)) point.y += lift;
+    return poses;
+  }
+  function keepPairInContact(poses) {
+    let nearest = { distance: Infinity, blue: null, red: null };
+    for (const blue of Object.values(poses[0])) for (const red of Object.values(poses[1])) {
+      const distance = Math.hypot(red.x-blue.x, red.y-blue.y, red.z-blue.z);
+      if (distance < nearest.distance) nearest = { distance, blue, red };
+    }
+    const contactDistance = .25;
+    if (nearest.distance > contactDistance) {
+      const correction = (nearest.distance-contactDistance)/2;
+      const dx = (nearest.red.x-nearest.blue.x)/nearest.distance;
+      const dy = (nearest.red.y-nearest.blue.y)/nearest.distance;
+      const dz = (nearest.red.z-nearest.blue.z)/nearest.distance;
+      for (const point of Object.values(poses[0])) { point.x += dx*correction; point.y += dy*correction; point.z += dz*correction; }
+      for (const point of Object.values(poses[1])) { point.x -= dx*correction; point.y -= dy*correction; point.z -= dz*correction; }
+    }
+    return poses;
+  }
+
+  moveData.forEach((move, index) => {
+    const button = document.createElement('button'); button.className = `move-item${index === 0 ? ' active' : ''}`; button.dataset.index = String(index);
+    button.innerHTML = `<span class="move-icon">${move.icon}</span><span><b>${move.nav}</b><small>${move.group}</small></span>`;
+    button.addEventListener('click', () => selectMove(index)); list.append(button);
+  });
+  document.querySelector('#move-count').textContent = String(moveData.length).padStart(2, '0');
+
+  function interpolateSequence(frames, t) {
+    const pos = Math.max(0, Math.min(1, t)) * (frames.length - 1);
+    const index = Math.min(frames.length - 2, Math.floor(pos));
+    const progress = smooth(pos - index);
+    return [0,1].map((athlete) => {
+      const start = frames[index][athlete], end = frames[index + 1][athlete], base = athlete === 0 ? blueBase : redBase;
+      const pose = clone(start);
+      pose.pelvis = V(mix(start.pelvis.x,end.pelvis.x,progress),mix(start.pelvis.y,end.pelvis.y,progress),mix(start.pelvis.z,end.pelvis.z,progress));
+      for (const [parent,child] of rigBones) {
+        const from = V(start[child].x-start[parent].x,start[child].y-start[parent].y,start[child].z-start[parent].z);
+        const to = V(end[child].x-end[parent].x,end[child].y-end[parent].y,end[child].z-end[parent].z);
+        const direction = interpolateDirection(from,to,progress);
+        const length = Math.hypot(base[child].x-base[parent].x,base[child].y-base[parent].y,base[child].z-base[parent].z);
+        pose[child] = V(pose[parent].x+direction.x*length,pose[parent].y+direction.y*length,pose[parent].z+direction.z*length);
+      }
+      return pose;
+    });
+  }
+  function interpolateDirection(from,to,t) {
+    const fromLength=Math.hypot(from.x,from.y,from.z),toLength=Math.hypot(to.x,to.y,to.z);
+    const a=V(from.x/fromLength,from.y/fromLength,from.z/fromLength),b=V(to.x/toLength,to.y/toLength,to.z/toLength);
+    const dot=Math.max(-1,Math.min(1,a.x*b.x+a.y*b.y+a.z*b.z));
+    if(dot>.9995){
+      const mixed=V(mix(a.x,b.x,t),mix(a.y,b.y,t),mix(a.z,b.z,t)),length=Math.hypot(mixed.x,mixed.y,mixed.z);
+      return V(mixed.x/length,mixed.y/length,mixed.z/length);
+    }
+    if(dot<-.9995){
+      const helper=Math.abs(a.y)<.9?V(0,1,0):V(1,0,0);
+      let axis=V(a.y*helper.z-a.z*helper.y,a.z*helper.x-a.x*helper.z,a.x*helper.y-a.y*helper.x);
+      const length=Math.hypot(axis.x,axis.y,axis.z);axis=V(axis.x/length,axis.y/length,axis.z/length);
+      return rotateVector(a,axis,Math.PI*t);
+    }
+    const angle=Math.acos(dot),sine=Math.sin(angle),left=Math.sin((1-t)*angle)/sine,right=Math.sin(t*angle)/sine;
+    return V(a.x*left+b.x*right,a.y*left+b.y*right,a.z*left+b.z*right);
+  }
+  function currentPose() {
+    return resolvePose(state.move, state.time / moveData[state.move].duration, state.range);
+  }
+  function resolveRawPose(moveIndex, progress, range = 1) {
+    const [blue, red] = interpolateSequence(moveData[moveIndex].frames, progress);
+    const rangedBlue = range !== 1 ? blendPose(blueBase, blue, range) : blue;
+    const rangedRed = range !== 1 ? blendPose(redBase, red, range) : red;
+    // Keep the guard pair close at setup and restore the sweep's final role reversal.
+    const isSweep = moveData[moveIndex].id === 'sweep';
+    const blueOffset = isSweep ? -.4 * smooth(progress) : 0;
+    const redOffset = isSweep ? -.4 * (1 - smooth(progress)) : -.4;
+    for (const point of Object.values(rangedBlue)) point.z += blueOffset;
+    for (const point of Object.values(rangedRed)) point.z += redOffset;
+    return [constrainPose(rangedBlue, blueBase), constrainPose(rangedRed, redBase)];
+  }
+  function resolvePose(moveIndex, progress, range = 1) { return keepPairAboveFloor(keepPairInContact(resolveRawPose(moveIndex, progress, range))); }
+  function selectMove(index) {
+    state.move = index; state.time = 0; state.playing = true; updateMoveUI();
+  }
+  function updateMoveUI() {
+    const move = moveData[state.move];
+    list.querySelectorAll('.move-item').forEach((el, i) => el.classList.toggle('active', i === state.move));
+    document.querySelector('#move-title').textContent = move.name;
+    document.querySelector('#move-description').textContent = move.description;
+    document.querySelector('#current-move').textContent = move.id === 'guard' ? 'Otwarcie — closed guard' : move.nav;
+    document.querySelector('#move-tags').innerHTML = move.tags.map((tag) => `<span class="tag">${tag}</span>`).join('');
+    document.querySelector('#move-steps').innerHTML = move.steps.map((step) => `<li>${step}</li>`).join('');
+    document.querySelector('#phase-track').innerHTML = move.phases.map(() => '<span></span>').join('');
+    document.querySelector('#scrubber').value = '0';
+    setPlayButton(); updateReadout(); refreshFraming();
+  }
+  function setPlayButton() { const btn = document.querySelector('#play-button'); btn.textContent = state.playing ? 'Ⅱ' : '▶'; btn.setAttribute('aria-label', state.playing ? 'Wstrzymaj' : 'Odtwórz'); }
+  function updateReadout() {
+    const move = moveData[state.move], total = move.duration;
+    const format = (seconds) => `00:${String(Math.floor(seconds)).padStart(2, '0')}`;
+    document.querySelector('#time-readout').innerHTML = `${format(state.time)} <span>/ ${format(total)}</span>`;
+    document.querySelector('#scrubber').value = String(Math.round(state.time / total * 1000));
+    const segment = Math.min(move.phases.length - 1, Math.floor(state.time / total * move.phases.length));
+    document.querySelectorAll('#phase-track span').forEach((el, i) => el.classList.toggle('done', i <= segment));
+  }
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect(); state.dpr = Math.min(2, window.devicePixelRatio || 1);
+    state.width = rect.width; state.height = rect.height; canvas.width = Math.round(rect.width * state.dpr); canvas.height = Math.round(rect.height * state.dpr);
+    ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+    refreshFraming();
+  }
+  function projectRaw(p, zoom = state.zoom) {
+    const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw), cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+    const x = p.x * cy - p.z * sy, z = p.x * sy + p.z * cy;
+    const y = p.y * cp - z * sp, depth = p.y * sp + z * cp;
+    const focal = Math.min(state.width, state.height) * .83 * zoom;
+    const perspective = focal / (focal + depth * 65);
+    return { x: state.width * .5 + x * focal * .72 * perspective, y: state.height * .54 - y * focal * .8 * perspective, scale: perspective };
+  }
+  function project(p) {
+    const raw = projectRaw(p);
+    return {
+      x: (raw.x - state.width * .5) * state.fitScale + state.width * .5 + state.offsetX,
+      y: (raw.y - state.height * .5) * state.fitScale + state.height * .5 + state.offsetY,
+      scale: raw.scale * state.fitScale
+    };
+  }
+  function refreshFraming() {
+    if (state.width <= 0 || state.height <= 0) return;
+    const bounds = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+    for (let sample = 0; sample <= 20; sample++) {
+      for (const pose of resolvePose(state.move, sample / 20, state.range)) {
+        for (const point of Object.values(pose)) {
+          const screen = projectRaw(point, 1);
+          bounds.minX = Math.min(bounds.minX, screen.x); bounds.maxX = Math.max(bounds.maxX, screen.x);
+          bounds.minY = Math.min(bounds.minY, screen.y); bounds.maxY = Math.max(bounds.maxY, screen.y);
+        }
+      }
+    }
+    const margin = 44;
+    const scaleX = (state.width - margin * 2) / Math.max(1, bounds.maxX - bounds.minX);
+    const scaleY = (state.height - margin * 2) / Math.max(1, bounds.maxY - bounds.minY);
+    state.fitScale = Math.max(.2, Math.min(1, scaleX, scaleY));
+    state.offsetX = state.width * .5 - ((bounds.minX + bounds.maxX) * .5 * state.fitScale + state.width * .5 * (1 - state.fitScale));
+    state.offsetY = state.height * .5 - ((bounds.minY + bounds.maxY) * .5 * state.fitScale + state.height * .5 * (1 - state.fitScale));
+  }
+  function viewDepth(p) {
+    const horizontalDepth = p.x * Math.sin(state.yaw) + p.z * Math.cos(state.yaw);
+    return p.y * Math.sin(state.pitch) + horizontalDepth * Math.cos(state.pitch);
+  }
+  function orderDrawablesByDepth(items) { return items.sort((a, b) => b.depth - a.depth); }
+  function gradientLine(a,b,colorA,colorB,width) {
+    const pa=project(a),pb=project(b); const g=ctx.createLinearGradient(pa.x,pa.y,pb.x,pb.y);g.addColorStop(0,colorA);g.addColorStop(1,colorB);
+    ctx.strokeStyle=g;ctx.lineWidth=width*(pa.scale+pb.scale)*.5;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);ctx.stroke();
+  }
+  function drawGrid() {
+    const floorY=project(V(0,0,0)).y;
+    const wash=ctx.createLinearGradient(0,floorY-100,0,state.height);wash.addColorStop(0,'#1c2829');wash.addColorStop(1,'#151e21');ctx.fillStyle=wash;ctx.fillRect(0,floorY-65,state.width,state.height-floorY+65);
+    for(let i=-6;i<=6;i++){
+      const a=project(V(i*.42,.015,-3.3)),b=project(V(i*.42,.015,4.4));ctx.strokeStyle=i===0?'#39464655':'#5d6c6d19';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+      const c=project(V(-3,.015,i*.42)),d=project(V(3,.015,i*.42));ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.stroke();
+    }
+    const center=project(V(0,.02,1));ctx.strokeStyle='#82958a24';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(center.x,center.y,Math.min(state.width,state.height)*.26,Math.min(state.width,state.height)*.075,-.12,0,Math.PI*2);ctx.stroke();
+  }
+  function drawShadow(pose,color) {
+    const p=project(V(pose.pelvis.x,0.015,pose.pelvis.z));const spread=project(V(pose.pelvis.x+.7,0,pose.pelvis.z+.35));
+    ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(p.x,p.y,Math.abs(spread.x-p.x),Math.max(7,Math.abs(spread.y-p.y)*.45),-.15,0,Math.PI*2);ctx.fill();
+  }
+  function drawSegment(segment) {
+    const { pose, palette, from, to, type } = segment;
+    const core=type==='torso'?18:type==='neck'?8:type==='head'?10:type==='hand'?8:type==='foot'?8:type==='leg'?10:9;
+    const hi=palette.highlight,base=palette.base,dark=palette.dark;
+    gradientLine(pose[from],pose[to],dark,hi,core+3);gradientLine(pose[from],pose[to],base,hi,core);
+    const p=project(pose[to]);ctx.fillStyle=hi;ctx.beginPath();ctx.arc(p.x,p.y,Math.max(2,core*.43*p.scale),0,Math.PI*2);ctx.fill();
+  }
+  function drawHead(pose,palette) {
+    const head=project(pose.head),r=15*head.scale;
+    const hg=ctx.createRadialGradient(head.x-r*.3,head.y-r*.42,r*.08,head.x,head.y,r);hg.addColorStop(0,palette.skinLight);hg.addColorStop(1,palette.skin);ctx.fillStyle=hg;ctx.beginPath();ctx.ellipse(head.x,head.y,r*.78,r,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=palette.dark;ctx.beginPath();ctx.ellipse(head.x,head.y-r*.55,r*.74,r*.43,0,Math.PI,Math.PI*2);ctx.fill();
+  }
+  function drawJoint(pose,palette,name) {
+    const p=project(pose[name]);ctx.fillStyle=palette.joint;ctx.strokeStyle='#152022';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p.x,p.y,2.7*p.scale,0,Math.PI*2);ctx.fill();ctx.stroke();
+  }
+  function buildDrawables(athletes) {
+    const drawables=[];
+    for (const { pose, palette } of athletes) {
+      for (const [from,to,type] of segments) drawables.push({ kind:'segment',pose,palette,from,to,type,depth:(viewDepth(pose[from])+viewDepth(pose[to]))*.5 });
+      drawables.push({ kind:'head',pose,palette,depth:viewDepth(pose.head) });
+      if (state.labels) for (const name of ['shoulderL','elbowL','handL','shoulderR','elbowR','handR','hipL','kneeL','ankleL','hipR','kneeR','ankleR']) {
+        drawables.push({ kind:'joint',pose,palette,name,depth:viewDepth(pose[name]) });
+      }
+    }
+    return orderDrawablesByDepth(drawables);
+  }
+  function render(now) {
+    const dt=Math.min(.05,(now-state.last)/1000);state.last=now;
+    if(state.playing){state.time+=dt*state.speed;const duration=moveData[state.move].duration;if(state.time>=duration)state.time=0;updateReadout();}
+    if(state.width<=0||state.height<=0){requestAnimationFrame(render);return;}
+    ctx.clearRect(0,0,state.width,state.height);
+    const bg=ctx.createLinearGradient(0,0,0,state.height);bg.addColorStop(0,'#182225');bg.addColorStop(.58,'#172124');bg.addColorStop(1,'#121a1d');ctx.fillStyle=bg;ctx.fillRect(0,0,state.width,state.height);
+    drawGrid();const [blue,red]=currentPose();
+    const athletes=[
+      {pose:blue,palette:{base:'#2685ad',highlight:'#66c8e8',dark:'#12506e',joint:'#b2e8f4',skin:'#bd927e',skinLight:'#e2b9a2',shadow:'#0810124c'}},
+      {pose:red,palette:{base:'#ae4a3e',highlight:'#f38a73',dark:'#682d2b',joint:'#ffd0c4',skin:'#c28c76',skinLight:'#e5b39a',shadow:'#080f114e'}}
+    ];
+    athletes.forEach(({pose,palette})=>drawShadow(pose,palette.shadow));
+    for (const item of buildDrawables(athletes)) {
+      if (item.kind==='segment') drawSegment(item);
+      else if (item.kind==='head') drawHead(item.pose,item.palette);
+      else drawJoint(item.pose,item.palette,item.name);
+    }
+    requestAnimationFrame(render);
+  }
+
+  document.querySelector('#play-button').addEventListener('click',()=>{state.playing=!state.playing;setPlayButton();});
+  document.querySelector('#scrubber').addEventListener('input',(event)=>{state.time=Number(event.target.value)/1000*moveData[state.move].duration;state.playing=false;setPlayButton();updateReadout();});
+  document.querySelector('#speed').addEventListener('change',(event)=>{state.speed=Number(event.target.value);});
+  document.querySelector('#range-control').addEventListener('input',(event)=>{state.range=Number(event.target.value)/100;document.querySelector('#range-value').textContent=`${event.target.value}%`;refreshFraming();});
+  document.querySelector('#return-guard').addEventListener('click',()=>selectMove(0));
+  document.querySelector('#toggle-labels').addEventListener('click',()=>{state.labels=!state.labels;});
+  document.querySelector('#camera-home').addEventListener('click',()=>{state.yaw=.68;state.pitch=.55;state.zoom=1;refreshFraming();});
+  document.querySelector('#reset-view').addEventListener('click',()=>{state.yaw=.68;state.pitch=.55;state.zoom=1;state.time=0;updateReadout();refreshFraming();});
+  canvas.addEventListener('pointerdown',(event)=>{state.dragging=true;state.pointerX=event.clientX;state.pointerY=event.clientY;canvas.setPointerCapture(event.pointerId);});
+  canvas.addEventListener('pointermove',(event)=>{if(!state.dragging)return;state.yaw+=(event.clientX-state.pointerX)*.009;state.pitch=Math.max(.12,Math.min(1.25,state.pitch+(event.clientY-state.pointerY)*.007));state.pointerX=event.clientX;state.pointerY=event.clientY;refreshFraming();});
+  canvas.addEventListener('pointerup',()=>{state.dragging=false;});canvas.addEventListener('pointercancel',()=>{state.dragging=false;});
+  canvas.addEventListener('wheel',(event)=>{event.preventDefault();state.zoom=Math.max(.7,Math.min(1.5,state.zoom*(event.deltaY>0?.94:1.06)));refreshFraming();},{passive:false});
+  window.addEventListener('resize',resize);
+  updateMoveUI();resize();requestAnimationFrame(render);
+})();
+
