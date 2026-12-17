@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101619" />
+  <title>Groundwork — BJJ Motion Lab</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Groundwork home"><span class="brand-mark">G</span><span>groundwork<small>MOTION LAB · POC 01</small></span></a>
+      <div class="section-label">SEKWENCJE BJJ <span id="move-count">11</span></div>
+      <nav id="move-list" aria-label="Sekwencje ruchu"></nav>
+      <div class="sidebar-note"><span class="live-dot"></span><div><b>Silnik kinematyczny</b><small>szkielet 3D · 18 punktów / gracza</small></div></div>
+      <div class="side-footer">INTERAKTYWNY PROTOTYP<br>GROUNDWORK LABS · 2026</div>
+    </aside>
+
+    <section class="workspace">
+      <header class="topbar"><div><div class="eyebrow">PRZESTRZEŃ TRENINGOWA <span> / </span> POZYCJE PARTEROWE</div><h1>Groundwork <span>Motion Lab</span></h1></div><div class="top-meta"><span class="badge"><i></i> SCENA NA ŻYWO</span><button class="icon-btn" id="reset-view" aria-label="Resetuj widok" title="Resetuj widok">↺</button></div></header>
+      <div class="content">
+        <div class="scene-column">
+          <div class="scene-wrap" id="scene-wrap">
+            <canvas id="scene" aria-label="Interaktywny model 3D dwóch zawodników BJJ"></canvas>
+            <div class="scene-topline"><span><i class="tiny-blue"></i>NIEBIESKI <span class="muted">· dół</span></span><span class="scene-mode">3D&nbsp; / &nbsp;PERSPEKTYWA</span><span><i class="tiny-red"></i>CZERWONY <span class="muted">· góra</span></span></div>
+            <div class="scene-hint">PRZECIĄGNIJ, ABY OBRÓCIĆ WIDOK <span>·</span> SCROLL, ABY PRZYBLIŻYĆ</div>
+            <div class="axis"><span>X</span><span>Y</span><span>Z</span></div>
+            <div class="scene-tool"><button id="toggle-labels" title="Pokaż/ukryj znaczniki stawów" aria-label="Pokaż lub ukryj stawy">◉</button><button id="camera-home" title="Widok domyślny" aria-label="Widok domyślny">⌖</button></div>
+          </div>
+          <div class="timeline">
+            <div class="timeline-head"><div><span class="section-label">ANIMACJA</span><span class="current-move" id="current-move">Otwarcie — closed guard</span></div><span class="time-readout" id="time-readout">00:00 <span>/ 00:08</span></span></div>
+            <div class="scrub-row"><button class="play-button" id="play-button" aria-label="Odtwórz" title="Odtwórz / pauza">Ⅱ</button><input id="scrubber" type="range" min="0" max="1000" value="0" aria-label="Pozycja animacji"><div class="speed-control"><span>TEMPO</span><select id="speed" aria-label="Tempo odtwarzania"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option selected value="1">1×</option><option value="1.5">1.5×</option></select></div></div>
+            <div class="phase-track" id="phase-track"></div>
+          </div>
+        </div>
+        <aside class="detail-column">
+          <div class="detail-card"><div class="section-label">AKTUALNA TECHNIKA <span class="skill-level">POZIOM 01</span></div><h2 id="move-title">Closed guard</h2><p id="move-description"></p><div class="tag-row" id="move-tags"></div><div class="divider"></div><div class="detail-subtitle">PRZEBIEG RUCHU</div><ol class="steps" id="move-steps"></ol></div>
+          <div class="controls-card"><div class="detail-subtitle">STEROWANIE SCENĄ</div><label class="control-row"><span>Zakres ruchu</span><span class="control-value" id="range-value">100%</span></label><input id="range-control" type="range" min="35" max="125" value="100" aria-label="Zakres ruchu"><div class="control-divider"></div><button class="outline-button" id="return-guard"><span>↶</span>Wróć do pozycji gardy</button></div>
+          <div class="roster-card"><span class="roster-avatar blue-avatar">B</span><div><b>BLUE ATHLETE</b><small>guard player · dolna pozycja</small></div><span class="roster-status">AKTYWNY</span><span class="roster-avatar red-avatar">R</span><div><b>RED ATHLETE</b><small>passing player · górna pozycja</small></div></div>
+        </aside>
+      </div>
+      <footer class="statusbar"><span><i class="live-dot"></i> RENDERER: CANVAS 3D</span><span>18 JOINT POINTS / ATHLETE <b>·</b> 17 SEGMENTS / ATHLETE <b>·</b> REAL-TIME INTERPOLATION</span><span>v0.1.0 <b>·</b> PROOF OF CONCEPT</span></footer>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
+
