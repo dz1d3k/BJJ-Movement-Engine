@@ -5,11 +5,11 @@ Samodzielny prototyp sceny BJJ. Otwórz `index.html` w nowoczesnej przeglądarce
 ## Co można sprawdzić
 
 - Dwóch zawodników w pozycji closed guard: niebieski na dole, czerwony klęczący u góry, a stopy niebieskiego dochodzą do bioder przeciwnika.
-- 11 animowanych sekwencji: armbar, trójkąt, sweep, shrimp, przewrót przez bark, dwa przejścia gardy, Americana, Kimura i duszenie przedramieniem; pozycja gardy jest też osobnym stanem startowym.
+- 14 animowanych sekwencji: dotychczasowe techniki solo oraz trzy kombinacje opracowane na podstawie materiałów wideo: sweep-feint → armbar, armbar → trójkąt i toreando → knee-on-belly. Źródło można otworzyć w panelu aktywnej kombinacji.
 - Ruch 18 punktów szkieletu na zawodnika: głowa, szyja, klatka, miednica, barki, łokcie, dłonie, biodra, kolana, kostki i stopy. Długości 17 segmentów są zachowywane, zgięcia łokci i kolan ograniczone do 15–175°, a wspólna korekta wysokości chroni przed przenikaniem stawów przez matę.
 - Obrót i przybliżenie widoku, suwak animacji, tempo oraz regulacja zakresu ruchu. Można ukryć znaczniki stawów i wrócić do gardy.
 - Automatyczne kadrowanie aktywnej sekwencji po zmianie ruchu, obrocie kamery i zmianie rozmiaru okna.
-- Opisy etapów i krótkie wskazówki do każdej sekwencji.
+- Opisy etapów i wskazówki do każdej sekwencji, z odnośnikami do klipów źródłowych trzech kombinacji.
 
 ## Sterowanie
 
@@ -29,5 +29,5 @@ node --check app.js
 node verify.js
 ```
 
-Test `verify.js` sprawdza wszystkie 11 sekwencji: kontakt punktów szkieletów przy zakresach 35%, 100% i 125%, długości segmentów, limity zgięcia, wysokość nad matą, kadrowanie oraz ciągłość ruchu w krokach co 1% animacji. Weryfikuje też sterowanie, obrót kamery, zoom i mały widok mobilny. Renderer Canvas jest w teście uruchamiany z atrapą kontekstu, dlatego test potwierdza logikę projekcji i sterowania, ale nie zastępuje wizualnego przeglądu w prawdziwej przeglądarce.
+Test `verify.js` sprawdza wszystkie 14 sekwencji: kontakt punktów szkieletów przy zakresach 35%, 100% i 125%, długości segmentów, limity zgięcia, wysokość nad matą, kadrowanie oraz ciągłość ruchu w krokach co 1% animacji. Weryfikuje też sterowanie, obrót kamery, zoom i mały widok mobilny. Renderer Canvas jest w teście uruchamiany z atrapą kontekstu, dlatego test potwierdza logikę projekcji i sterowania, ale nie zastępuje wizualnego przeglądu w prawdziwej przeglądarce.
 
