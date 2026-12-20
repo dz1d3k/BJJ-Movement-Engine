@@ -110,15 +110,15 @@
     ] },
     { id: 'john-wayne', name: 'John Wayne sweep · No-Gi', nav: 'John Wayne sweep', icon: '↶', group: 'SWEEP · NO-GI', duration: 9, sourceUrl: 'https://www.youtube.com/watch?v=DB-uT5Yz7vM', sourceLabel: 'Lorenz Sadychow — John Wayne Sweep (No-Gi)', description: 'Niebieski zaczyna z dołu półgardy. Zabezpiecza rękę czerwonego przed podparciem, utrzymuje nogę przeciwnika uwięzioną, buduje most biodrami i prowadzi kolano jak dźwignię. Kończy kontrolowanie na górze.', tags: ['No-Gi', 'półgarda', 'knee lever'], steps: ['Ustaw się na boku w półgardzie i utrzymaj nogę czerwonego między udami.', 'Przyciągnij jego rękę przez linię środka; nie pozwól mu podeprzeć się nią o matę.', 'Oprzyj stopę o matę, unieś biodra i poprowadź wolne kolano po łuku jak dźwignię.', 'Podążaj za przewrotem czerwonego i ustabilizuj pozycję z góry, nie obciążając głowy ani szyi.'], phases: ['Półgarda', 'Kontrola ręki', 'Most i dźwignia', 'Stabilizacja na górze'], frames: [
       [
-        offsetPose(blueBase,-.05,-.015,.08,{pelvis:V(-.05,.42,.17),chest:V(-.13,.72,.02),neck:V(-.16,.83,-.06),head:V(-.19,.96,-.13),shoulderL:V(-.34,.74,.01),elbowL:V(-.45,.58,.16),handL:V(-.3,.53,.29),shoulderR:V(.1,.74,.0),elbowR:V(.27,.63,.15),handR:V(.1,.57,.31),hipL:V(-.21,.4,.18),kneeL:V(-.43,.68,.52),ankleL:V(-.45,.52,.86),footL:V(-.4,.48,.96),hipR:V(.1,.4,.17),kneeR:V(.3,.72,.55),ankleR:V(.4,.55,.86),footR:V(.43,.5,.95)}),
+        offsetPose(blueBase,-.05,-.015,.08,{pelvis:V(-.05,.42,.17),chest:V(-.13,.53,-.01),neck:V(-.16,.6,-.12),head:V(-.19,.67,-.23),shoulderL:V(-.34,.55,-.03),elbowL:V(-.45,.47,.12),handL:V(-.3,.43,.25),shoulderR:V(.1,.55,-.03),elbowR:V(.27,.47,.12),handR:V(.1,.45,.28),hipL:V(-.21,.4,.18),kneeL:V(-.43,.68,.52),ankleL:V(-.45,.52,.86),footL:V(-.4,.48,.96),hipR:V(.1,.4,.17),kneeR:V(.3,.72,.55),ankleR:V(.4,.55,.86),footR:V(.43,.5,.95)}),
         offsetPose(redBase,.06,-.035,-.66,{pelvis:V(.06,.645,.74),chest:V(.03,.93,.49),neck:V(.02,1.02,.39),head:V(.02,1.14,.33),shoulderL:V(-.2,.94,.48),elbowL:V(-.31,.74,.27),handL:V(-.22,.58,.2),shoulderR:V(.26,.94,.49),elbowR:V(.43,.74,.3),handR:V(.32,.58,.24),hipL:V(-.11,.63,.76),kneeL:V(-.28,.14,1.2),ankleL:V(-.3,.12,.87),footL:V(-.31,.1,.7),hipR:V(.23,.63,.76),kneeR:V(.58,.14,1.43),ankleR:V(.61,.12,1.08),footR:V(.62,.1,.9)})
       ],
       [
-        offsetPose(blueBase,-.07,-.005,.09,{pelvis:V(-.07,.43,.18),chest:V(-.15,.73,.02),neck:V(-.17,.84,-.06),head:V(-.2,.97,-.13),shoulderL:V(-.36,.75,.01),elbowL:V(-.47,.59,.17),handL:V(-.31,.54,.3),shoulderR:V(.08,.75,.01),elbowR:V(.25,.65,.17),handR:V(.02,.59,.3),hipL:V(-.23,.41,.19),kneeL:V(-.46,.69,.53),ankleL:V(-.46,.53,.87),footL:V(-.41,.49,.97),hipR:V(.08,.41,.18),kneeR:V(.32,.79,.48),ankleR:V(.4,.61,.78),footR:V(.43,.56,.87)}),
+        offsetPose(blueBase,-.07,-.005,.09,{pelvis:V(-.07,.43,.18),chest:V(-.15,.54,-.01),neck:V(-.17,.61,-.12),head:V(-.2,.68,-.23),shoulderL:V(-.36,.56,-.03),elbowL:V(-.47,.48,.13),handL:V(-.31,.44,.26),shoulderR:V(.08,.56,-.03),elbowR:V(.25,.48,.13),handR:V(.02,.45,.26),hipL:V(-.23,.41,.19),kneeL:V(-.46,.69,.53),ankleL:V(-.46,.53,.87),footL:V(-.41,.49,.97),hipR:V(.08,.41,.18),kneeR:V(.32,.79,.48),ankleR:V(.4,.61,.78),footR:V(.43,.56,.87)}),
         offsetPose(redBase,.06,-.03,-.69,{pelvis:V(.06,.65,.71),chest:V(.02,.92,.47),neck:V(.01,1.01,.37),head:V(.01,1.13,.31),shoulderL:V(-.21,.93,.46),elbowL:V(-.32,.72,.25),handL:V(-.2,.57,.18),shoulderR:V(.25,.93,.47),elbowR:V(.42,.73,.28),handR:V(.31,.57,.22),hipL:V(-.11,.635,.73),kneeL:V(-.28,.14,1.17),ankleL:V(-.3,.12,.84),footL:V(-.31,.1,.67),hipR:V(.23,.635,.73),kneeR:V(.59,.14,1.4),ankleR:V(.62,.12,1.05),footR:V(.63,.1,.87)})
       ],
       [
-        offsetPose(blueBase,.02,.08,.04,{pelvis:V(.02,.53,.13),chest:V(-.08,.82,-.01),neck:V(-.11,.92,-.09),head:V(-.14,1.03,-.16),shoulderL:V(-.3,.84,-.02),elbowL:V(-.44,.68,.13),handL:V(-.3,.6,.28),shoulderR:V(.13,.83,-.02),elbowR:V(.3,.7,.14),handR:V(.04,.63,.27),hipL:V(-.14,.51,.14),kneeL:V(-.4,.77,.48),ankleL:V(-.43,.57,.82),footL:V(-.39,.53,.92),hipR:V(.18,.51,.14),kneeR:V(.42,.91,.48),ankleR:V(.55,.7,.72),footR:V(.6,.65,.8)}),
+        offsetPose(blueBase,.02,.08,.04,{pelvis:V(.02,.53,.13),chest:V(-.08,.62,-.03),neck:V(-.11,.69,-.14),head:V(-.14,.77,-.23),shoulderL:V(-.3,.64,-.05),elbowL:V(-.44,.52,.1),handL:V(-.3,.46,.25),shoulderR:V(.13,.64,-.05),elbowR:V(.3,.52,.1),handR:V(.04,.46,.25),hipL:V(-.14,.51,.14),kneeL:V(-.4,.77,.48),ankleL:V(-.43,.57,.82),footL:V(-.39,.53,.92),hipR:V(.18,.51,.14),kneeR:V(.42,.91,.48),ankleR:V(.55,.7,.72),footR:V(.6,.65,.8)}),
         offsetPose(redBase,.16,.01,-.63,{pelvis:V(.16,.68,.77),chest:V(.24,.91,.52),neck:V(.26,1.0,.42),head:V(.28,1.1,.36),shoulderL:V(.01,.92,.5),elbowL:V(-.12,.72,.29),handL:V(-.16,.57,.2),shoulderR:V(.47,.91,.51),elbowR:V(.61,.72,.34),handR:V(.53,.58,.26),hipL:V(-.01,.665,.79),kneeL:V(-.22,.15,1.22),ankleL:V(-.25,.12,.88),footL:V(-.25,.1,.71),hipR:V(.33,.665,.79),kneeR:V(.7,.14,1.38),ankleR:V(.78,.12,1.08),footR:V(.82,.1,.91)})
       ],
       [
@@ -428,6 +428,7 @@
   window.addEventListener('resize',resize);
   updateMoveUI();resize();requestAnimationFrame(render);
 })();
+
 
 
 
