@@ -208,8 +208,8 @@ for (let index = 0; index < moveData.length; index++) for (let sample = 0; sampl
 }
 assert.ok(minimumBend.angle >= 15*Math.PI/180 - 1e-8, `elbow and knee bends stay above 15° (${minimumBend.move}/${minimumBend.joint})`);
 assert.ok(maximumBend.angle <= 175*Math.PI/180 + 1e-8, `elbow and knee extension stays below 175° (${maximumBend.move}/${maximumBend.joint})`);
-assert.equal(items.length, 14, 'all fourteen BJJ sequences render in the menu');
-assert.equal(node('#move-count').textContent, '14', 'the sequence counter matches the menu');
+assert.equal(items.length, 15, 'all fifteen BJJ sequences render in the menu');
+assert.equal(node('#move-count').textContent, '15', 'the sequence counter matches the menu');
 assert.equal(node('#move-title').textContent, 'Closed guard', 'closed guard is the initial position');
 assert.equal(node('#move-steps').innerHTML.includes('nogi za biodrami'), true, 'initial stance describes the guard leg position');
 assert.equal(typeof animationFrame, 'function', 'the animation loop starts');
@@ -233,7 +233,7 @@ for (const item of items) {
     }
   }
 }
-assert.equal(node('#current-move').textContent, 'Toreando → kolano na brzuchu', 'the final sequence can be selected and rendered');
+assert.equal(node('#current-move').textContent, 'John Wayne sweep', 'the final sequence can be selected and rendered');
 assert.equal(numericCanvasArgs.every(Number.isFinite), true, 'all sampled poses render with finite canvas coordinates');
 const rigLinks = rigBones;
 for (const move of moveData) {
@@ -366,7 +366,7 @@ assert.equal(node('#move-title').textContent, 'Closed guard', 'the return-to-gua
 
 animationFrame(++timestamp * 16);
 animationFrame(++timestamp * 16);
-console.log(`Smoke check passed: 14 sequences, 21 constraint samples and 101 continuity samples each; max contact gap ${largestContactGap.toFixed(3)}; largest 1% step ${largestPoseStep.distance.toFixed(3)} at 100%, ${rangeContinuity.map(({range,largestStep})=>`${Math.round(range*100)}%=${largestStep.toFixed(3)}`).join(', ')}; minimum joint height ${minimumJointHeight.y.toFixed(3)}, max floor lift ${maximumFloorLift.toFixed(3)}, bend range ${(minimumBend.angle*180/Math.PI).toFixed(1)}–${(maximumBend.angle*180/Math.PI).toFixed(1)}°; camera, timeline, and rendering checks passed.`);
+console.log(`Smoke check passed: 15 sequences, 21 constraint samples and 101 continuity samples each; max contact gap ${largestContactGap.toFixed(3)}; largest 1% step ${largestPoseStep.distance.toFixed(3)} at 100%, ${rangeContinuity.map(({range,largestStep})=>`${Math.round(range*100)}%=${largestStep.toFixed(3)}`).join(', ')}; minimum joint height ${minimumJointHeight.y.toFixed(3)}, max floor lift ${maximumFloorLift.toFixed(3)}, bend range ${(minimumBend.angle*180/Math.PI).toFixed(1)}–${(maximumBend.angle*180/Math.PI).toFixed(1)}°; camera, timeline, and rendering checks passed.`);
 
 
 
